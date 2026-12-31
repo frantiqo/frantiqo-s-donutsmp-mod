@@ -70,7 +70,8 @@ public class Core implements ClientModInitializer {
         }
     }
 
-    public static class Cfg {
+    public static class Cfg {boolean showFlip = false;
+boolean showOrder = false;
         String apiKey = "", ordersKey = "", twitch = "", keyword = "!join", ignore = "";
 
         double payLimit = 10_000_000;
