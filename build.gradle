@@ -1,10 +1,46 @@
-plugins { id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT' }
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
+}
+
 version = '1.2.0'
-repositories { maven { url = 'https://maven.fabricmc.net/' }; mavenCentral() }
-loom { accessWidenerPath = file('src/main/resources/dh.classtweaker') }
+group = 'dh'
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+def accessWidenerFile = file('dh.classtweaker').exists()
+        ? file('dh.classtweaker')
+        : file('src/main/resources/dh.classtweaker')
+
+loom {
+    accessWidenerPath = accessWidenerFile
+}
+
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
     implementation 'net.fabricmc:fabric-loader:0.19.5'
     implementation 'net.fabricmc.fabric-api:fabric-api:0.165.0+26.3'
 }
-tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+
+// Supports the repository's current root-level files and the standard
+// src/main/java + src/main/resources layout.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['.', 'src/main/java']
+            include 'Core.java', 'Hud.java', 'Market.java', 'Menu.java', 'Confirm.java'
+            include 'dh/**/*.java'
+        }
+        resources {
+            srcDirs = ['.', 'src/main/resources']
+            include 'fabric.mod.json', 'dh.classtweaker'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
